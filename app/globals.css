@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+bg-primary {
+    background-color: #F9F7F1;
+}
+
+fg-primary {
+    color: #2E7D32;
+}
+
+fg-secondary {
+    color: #8D6E63;
+}
+
+fg-accent {
+    color: #FFB300
+}
+
+bg-accent {
+    background-color: #FFB300;
+}
