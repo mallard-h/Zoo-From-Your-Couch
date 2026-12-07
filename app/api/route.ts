@@ -11,13 +11,6 @@ export async function GET(request: Request) {
     // Get the animal name from the URL
     const { searchParams } = new URL(request.url);
     const name = searchParams.get("name");
-    
-    const authHeader = request.headers.get("Authorization");
- 
-    if (!authHeader) {
-      return Response.json({ error: "Log in first." }, { status: 401 });
-    }
-
       
     // Make sure to validate input
     if (!name || !name.trim()) {
@@ -48,6 +41,7 @@ export async function GET(request: Request) {
         },
         cache: "no-store",
       }
+      
     );
 
     if (!response.ok) {
@@ -58,7 +52,7 @@ export async function GET(request: Request) {
     }
 
     const data = await response.json();
-    
+
     //json-ify the data if it is good and return it to whoever wants it
     return Response.json(data);
 

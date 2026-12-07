@@ -2,8 +2,8 @@
  * Author: Noah Stelmack
  * Date: December 6, 2026
  * Description: The Next.JS version of <Screen.protected> in React Native's router.
- *              Had to do some googling to figure out how to do this, 
- *              but it is the simplest way of redirecting to the login page if the user signs out.
+ *              This component must be used to wrap any page that we don't want un-authenticated users accessing.
+ *              This was the lazy way of handling sign-outs.
  */
 "use client";
 import { useContext, useEffect } from "react";
