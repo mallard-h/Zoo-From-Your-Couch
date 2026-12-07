@@ -1,4 +1,6 @@
 import "./globals.css";
+import Navbar from "./components/Navbar";
+import AuthProvider from "./components/AuthProvider";
 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -7,7 +9,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      
+      <body className="min-h-full flex flex-col">
+        <AuthProvider>
+        <header><Navbar /></header>
+          {children}
+        </AuthProvider>
+      </body>
+      
     </html>
   );
 }

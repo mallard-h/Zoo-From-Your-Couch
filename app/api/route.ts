@@ -1,9 +1,23 @@
+/*
+ * Author: Noah Stelmack
+ * Date: December 6, 2026
+ * Description: This file holds all the functions responsible for communicating with the APIs required for the project.
+ *              Ensure that your .env.local file contains the right API key. Contact Noah if you need it.
+ */
+
 
 export async function GET(request: Request) {
   try {
     // Get the animal name from the URL
     const { searchParams } = new URL(request.url);
-      const name = searchParams.get("name");
+    const name = searchParams.get("name");
+    
+    const authHeader = request.headers.get("Authorization");
+ 
+    if (!authHeader) {
+      return Response.json({ error: "Log in first." }, { status: 401 });
+    }
+
       
     // Make sure to validate input
     if (!name || !name.trim()) {

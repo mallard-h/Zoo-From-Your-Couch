@@ -1,0 +1,64 @@
+"use client"
+/*
+ * Author: Noah Stelmack
+ * Date: December 6, 2026
+ * Description: Super basic Navbar that links to all pages, as well as login/logout.
+ *              Feel free to change/improve styling.
+ */
+import Link from "next/link";
+import { useContext } from "react";
+import { AuthContext } from "./AuthProvider";
+import { supabase } from "../lib/supabase";
+
+
+export default function Navbar() {
+    const { session } = useContext(AuthContext);
+
+    const handleLogOut = async () => {
+        await supabase.auth.signOut();
+    };
+
+  return (
+    <nav className="bg-primary border-b border-[#8D6E63]/20 px-8 py-4">
+      <div className="max-w-7xl mx-auto flex items-center justify-between">
+
+        <Link href="/" className="text-2xl font-bold fg-primary">
+          Zoo From Your Couch
+        </Link>
+
+        <div className="flex items-center gap-8">
+        <Link href="/" className="fg-secondary hover:fg-primary transition-colors font-bold text-lg">
+            Home
+        </Link>
+
+        <Link href="/animals" className="fg-secondary hover:fg-primary transition-colors font-bold text-lg">
+            Animals
+        </Link>
+
+        <Link href="/about" className="fg-secondary hover:fg-primary transition-colors font-bold text-lg">
+            About
+        </Link>
+                  
+        {session ? (
+            <button
+              onClick={handleLogOut}
+              className="fg-secondary hover:fg-primary transition-colors font-bold text-lg"
+            >
+              Log out
+            </button>
+        ) : (
+          <Link
+            href="/login"
+            className="text-sm font-semibold text-white bg-blue-600 px-4 py-1.5 rounded-full"
+          >
+            Log in
+          </Link>
+        )}
+
+
+        </div>
+
+      </div>
+    </nav>
+  );
+}
