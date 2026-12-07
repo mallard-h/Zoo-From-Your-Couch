@@ -4,6 +4,10 @@
     background-color: #F9F7F1;
 }
 
+.bg-primary-dark {
+    background-color: #abaaa5;
+}
+
 .fg-primary {
     color: #2E7D32;
 }

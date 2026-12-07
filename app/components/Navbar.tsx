@@ -42,14 +42,14 @@ export default function Navbar() {
         {session ? (
             <button
               onClick={handleLogOut}
-              className="fg-secondary hover:fg-primary transition-colors font-bold text-lg"
+              className="flex-1 rounded-xl bg-[#4cb051] px-4 py-2 font-semibold text-white hover:bg-[#256528] transition-colors cursor-pointer"
             >
               Log out
             </button>
         ) : (
           <Link
             href="/login"
-            className="text-sm font-semibold text-white bg-blue-600 px-4 py-1.5 rounded-full"
+            className="flex-1 rounded-xl bg-[#2E7D32] px-4 py-2 font-semibold text-white hover:bg-[#256528] transition-colors cursor-pointer"
           >
             Log in
           </Link>

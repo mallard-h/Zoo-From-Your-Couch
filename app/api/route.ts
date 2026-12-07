@@ -58,7 +58,8 @@ export async function GET(request: Request) {
     }
 
     const data = await response.json();
-
+    
+    //json-ify the data if it is good and return it to whoever wants it
     return Response.json(data);
 
   } catch (error) {
