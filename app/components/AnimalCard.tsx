@@ -1,4 +1,5 @@
 import { Animal } from "../data/types";
+import FavoriteButton from "./FavoriteButton";
 
 interface AnimalCardProps {
   animal: Animal;
@@ -11,7 +12,8 @@ const AnimalCard = ({ animal }: AnimalCardProps) => {
     <article className="bg-white rounded-xl border border-[#D6CFC1] shadow-sm overflow-hidden">
 
       {/* Card Header */}
-      <div className="bg-[#2E7D32] p-5">
+      <div className="relative bg-[#2E7D32] p-5 pr-16">
+        <FavoriteButton animal={animal} />
         <h2 className="text-2xl font-bold text-white">
           {name}
         </h2>

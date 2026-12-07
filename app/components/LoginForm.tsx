@@ -39,15 +39,6 @@ const LoginForm = () => {
     }
   };
 
-  const onSignUp: SubmitHandler<LoginInput> = async (data) => {
-    setServerError("");
-    const { error } = await supabase.auth.signUp(data);
-
-    if (error) {
-      setServerError(error.message);
-    }
-  };
-
   if (session) {
     return (
       <div className="bg-white rounded-xl border border-[#D6CFC1] p-6 shadow-sm">
@@ -105,13 +96,12 @@ const LoginForm = () => {
             Log in
         </button>
 
-        <button
-            type="button"
-            onClick={handleSubmit(onSignUp)}
-            className="flex-1 rounded-lg bg-[#FFB300] px-4 py-2 font-semibold text-[#3E342E] hover:bg-[#E6A100] transition-colors cursor-pointer"
+        <Link
+          href="/signup"
+          className="flex-1 rounded-lg bg-[#FFB300] px-4 py-2 text-center font-semibold text-[#3E342E] hover:bg-[#E6A100] transition-colors cursor-pointer"
         >
-            Sign up
-        </button>
+          Sign up
+        </Link>
         </div>
     </form>
     );

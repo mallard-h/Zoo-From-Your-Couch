@@ -12,7 +12,7 @@ import { supabase } from "../lib/supabase";
 
 
 export default function Navbar() {
-    const { session } = useContext(AuthContext);
+    const { session, isAdmin } = useContext(AuthContext);
 
     const handleLogOut = async () => {
         await supabase.auth.signOut();
@@ -38,6 +38,18 @@ export default function Navbar() {
         <Link href="/about" className="fg-secondary hover:fg-primary transition-colors font-bold text-lg">
             About
         </Link>
+
+        {session && (
+          <Link href="/favorites" className="fg-secondary hover:fg-primary transition-colors font-bold text-lg">
+            Favorites
+          </Link>
+        )}
+
+        {isAdmin && (
+          <Link href="/admin" className="fg-secondary hover:fg-primary transition-colors font-bold text-lg">
+            Admin
+          </Link>
+        )}
                   
         {session ? (
             <button
@@ -47,12 +59,17 @@ export default function Navbar() {
               Log out
             </button>
         ) : (
+          <>
+          <Link href="/signup" className="fg-secondary hover:fg-primary transition-colors font-bold text-lg">
+            Sign up
+          </Link>
           <Link
             href="/login"
             className="flex-1 rounded-xl bg-[#2E7D32] px-4 py-2 font-semibold text-white hover:bg-[#256528] transition-colors cursor-pointer"
           >
             Log in
           </Link>
+          </>
         )}
 
 

@@ -1,6 +1,7 @@
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import AuthProvider from "./components/AuthProvider";
+import FavoritesProvider from "./components/FavoritesProvider";
 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -12,8 +13,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       
       <body className="min-h-full flex flex-col">
         <AuthProvider>
-        <header><Navbar /></header>
-          {children}
+          <FavoritesProvider>
+            <header><Navbar /></header>
+            {children}
+          </FavoritesProvider>
         </AuthProvider>
       </body>
       

@@ -34,3 +34,26 @@ export interface Animal {
   };
 }
 
+/*
+ * An animal managed by zoo admins (stored in our own Supabase table, unlike the API Ninjas data above).
+ */
+export interface ZooAnimal {
+  id: string;
+  name: string;
+  species: string;
+  exhibit: string;
+  feeding_time: string;
+  image_url: string;
+  description: string;
+  on_display: boolean;
+}
+
+// Anything a user can favorite: an API Ninjas animal or one of the zoo's own animals
+export type FavoriteItem = Animal | ZooAnimal;
+
+export const isZooAnimal = (item: FavoriteItem): item is ZooAnimal => "id" in item;
+
+// Unique key used to store/remove a favorite. Zoo animals are keyed by id so a zoo "Lion"
+// and an API Ninjas "Lion" don't collide (API animals keep their plain name, as before).
+export const favoriteKey = (item: FavoriteItem): string =>
+  isZooAnimal(item) ? `zoo:${item.id}` : item.name;
