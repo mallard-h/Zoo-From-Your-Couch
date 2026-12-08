@@ -34,3 +34,14 @@ export interface Animal {
   };
 }
 
+//Data from the Wikimedia API, along with the attribution info for each image
+export interface AnimalImage {
+  scientificName: string;
+  title: string;
+  imageUrl: string;
+  originalUrl: string;
+  artist: string;
+  credit: string;
+  license: string;
+  licenseUrl: string;
+}

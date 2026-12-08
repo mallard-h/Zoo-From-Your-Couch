@@ -1,10 +1,12 @@
-import { Animal } from "../data/types";
+import { Animal, AnimalImage } from "../data/types";
+import Image from "next/image";
 
 interface AnimalCardProps {
   animal: Animal;
+  image?: AnimalImage;
 }
 
-const AnimalCard = ({ animal }: AnimalCardProps) => {
+const AnimalCard = ({ animal, image }: AnimalCardProps) => {
   const { name, taxonomy, locations, characteristics } = animal;
 
   return (
@@ -22,6 +24,49 @@ const AnimalCard = ({ animal }: AnimalCardProps) => {
           </p>
         )}
       </div>
+
+      {/* Animal Image W/ ATTRIBUTION INFORMATION AHHHHHHHHHHHHHHHHHHHHHHHHHHH*/}
+      {image?.imageUrl && (
+  <div>
+    <div className="relative w-full h-56 overflow-hidden bg-[#F9F7F1]">
+      <Image
+        src={image.imageUrl}
+        alt={name}
+        title={image.title}
+        fill
+        sizes="(max-width: 768px) 100vw, 50vw"
+        className="object-cover"
+      />
+    </div>
+
+    <div className="bg-stone-100 px-4 py-2 text-xs text-stone-600">
+      <p>
+        Photo: {image.artist}
+      </p>
+
+      {image.credit && (
+        <p>{image.credit}</p>
+      )}
+
+      <div className="flex items-center gap-2 mt-1">
+        <span>License:</span>
+
+        {image.licenseUrl ? (
+          <a
+            href={image.licenseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-green-800 underline"
+          >
+            {image.license}
+          </a>
+        ) : (
+          <span>{image.license}</span>
+        )}
+      </div>
+    </div>
+  </div>
+)}
 
       <div className="p-5 space-y-4">
         <div className="grid grid-cols-2 gap-4">

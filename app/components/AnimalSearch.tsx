@@ -17,8 +17,8 @@ The aniamls the APi returns are displayed using the AnimaList component
 
 
 import { useState } from "react";
-import { getAnimal } from "../lib/getAnimal";
-import { Animal } from "../data/types";
+import { getAnimal, getAnimalImage } from "../lib/getAnimal";
+import { Animal, AnimalImage } from "../data/types";
 import AnimalList from "./AnimalList";
 import { Search, PawPrint } from "lucide-react";
 
@@ -26,6 +26,7 @@ const AnimalSearch = () => {
 
     const [name, setName] = useState("");
     const [animals, setAnimals] = useState<Animal[]>([]);
+    const [animalImages, setAnimalImages] = useState<AnimalImage[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [searched, setSearched] = useState(false);
@@ -43,27 +44,50 @@ const AnimalSearch = () => {
 
     // Retrieve animal information from the API
     const handleSearch = async (animalName: string) => {
+    if (!animalName.trim()) {
+        setError("Please enter an animal name.");
+        return;
+    }
 
-        if (!animalName.trim()) {
-            setError("Please enter an animal name.");
-            return;
-        }
+    setName(animalName);
+    setLoading(true);
+    setError("");
+    setAnimals([]);
+    setAnimalImages([]);
+    setSearched(true);
 
-        setName(animalName);
-        setLoading(true);
-        setError("");
-        setAnimals([]);
-        setSearched(true);
+    try {
+        const data = await getAnimal(animalName.trim());
+        setAnimals(data);
 
-        try {
-            const data = await getAnimal(animalName.trim());
-            setAnimals(data);
-        } catch {
-            setError("Unable to retrieve animal information.");
-        } finally {
-            setLoading(false);
-        }
-    };
+        const images = await Promise.all(
+            data.map(async (animal) => {
+                const scientificName = animal.taxonomy.scientific_name;
+
+                if (!scientificName) return [];
+
+                try {
+                    return await getAnimalImage(scientificName);
+                } catch (error) {
+                    console.error(
+                        `Failed to retrieve image for ${animal.name}:`,
+                        error
+                    );
+                    return [];
+                }
+            })
+        );
+
+        setAnimalImages(images.flat());
+
+    } catch {
+        setError("Unable to retrieve animal information.");
+    } finally {
+        setLoading(false);
+    }
+};
+
+    
 
     return (
         <div>
@@ -162,7 +186,7 @@ const AnimalSearch = () => {
                         Search Results ({animals.length})
                     </h2>
 
-                    <AnimalList animals={animals} />
+                    <AnimalList animals={animals} animalImages={animalImages}/>
 
                 </div>
             )}
