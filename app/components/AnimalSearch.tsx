@@ -103,7 +103,6 @@ const AnimalSearch = () => {
                 </h3>
 
                 <div className="flex flex-wrap gap-2">
-
                     {suggestedAnimals.map((animal) => (
                         <button
                             key={animal}
@@ -114,9 +113,7 @@ const AnimalSearch = () => {
                             {animal}
                         </button>
                     ))}
-
                 </div>
-
             </div>
 
             {/* Loading message */}
@@ -136,14 +133,11 @@ const AnimalSearch = () => {
             {/* Starting message */}
             {!searched && !error && (
                 <div className="text-center text-stone-500 py-12">
-
                     <PawPrint size={50} className="mx-auto mb-4" />
-
                     <p>
                         Search for an animal or choose one of our
                         popular animals to begin exploring!
                     </p>
-
                 </div>
             )}
 
@@ -157,16 +151,12 @@ const AnimalSearch = () => {
             {/* Display animal results */}
             {!loading && !error && animals.length > 0 && (
                 <div>
-
                     <h2 className="text-2xl font-bold text-green-800 mb-5">
                         Search Results ({animals.length})
                     </h2>
-
                     <AnimalList animals={animals} />
-
                 </div>
             )}
-
         </div>
     );
 };
