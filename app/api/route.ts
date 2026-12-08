@@ -57,8 +57,6 @@ export async function GET(request: Request) {
     return Response.json(data);
 
   } catch (error) {
-    console.error("Animal API error:", error);
-
     return Response.json(
       { error: "Internal server error" },
       { status: 500 }

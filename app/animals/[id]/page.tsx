@@ -18,22 +18,19 @@ interface PageProps {
 }
 
 const AnimalPage = async ({ params }: PageProps) => {
-
     const { id } = await params;
 
     return (
         <main className="bg-stone-100 min-h-screen">
 
-            {/* Page heading */}
+            {/*Page heading */}
             <section className="bg-green-800 text-white text-center px-6 py-12">
-
                 <h1 className="text-4xl font-bold mb-3">
                     Animal Details
                 </h1>
                 <p className="text-lg">
-                    Learn more about your selected animal.
+                    Learn more about your selected animal
                 </p>
-
             </section>
 
             {/* Animal information */}
@@ -46,8 +43,7 @@ const AnimalPage = async ({ params }: PageProps) => {
                     Back to Animals
                 </Link>
 
-                <AnimalDetails key={id} name={id} />
-
+                <AnimalDetails key={id} name={decodeURIComponent(id)} />
             </section>
         </main>
     );

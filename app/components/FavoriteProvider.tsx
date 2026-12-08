@@ -1,4 +1,3 @@
-
 "use client";
 
 /*
@@ -11,11 +10,12 @@ Local storage remembers the animals when the website is refreshed
 The saved animals can be displayed on the favorites page
 */
 
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useContext } from "react";
 import { Animal } from "../data/types";
+import { AuthContext } from "./AuthProvider";
 
 interface FavoriteContextValue {
-    favorites: Animal[];
+    favorites: string[];
     addFavorite: (animal: Animal) => void;
     removeFavorite: (animal: Animal) => void;
     isFavorite: (animal: Animal) => boolean;
@@ -28,53 +28,60 @@ export const FavoriteContext = createContext<FavoriteContextValue>({
     isFavorite: () => false
 });
 
-const FavoriteProvider = ({ children }: { children: React.ReactNode }) => {
+interface FavoriteStorageProps {
+    children: React.ReactNode;
+    storageKey: string;
+}
 
-    const [favorites, setFavorites] = useState<Animal[]>([]);
+const FavoriteStorage = ({ children, storageKey }: FavoriteStorageProps) => {
 
-    // Retrieve previously saved animals
-    useEffect(() => {
-        const saved = localStorage.getItem("favoriteAnimals");
-        if (saved) {
-            try {
-                setFavorites(JSON.parse(saved));
-            } catch {
-                setFavorites([]);
-            }
+    // Retrieve the users saved favorites
+    const [favorites, setFavorites] = useState<string[]>(() => {
+
+        if (!storageKey || typeof window === "undefined") {
+            return [];
         }
-    }, []);
+        try {
+            const saved = localStorage.getItem(storageKey);
+            return saved ? JSON.parse(saved) : [];
+        } catch {
+            return [];
+        }
+    });
 
-    // Check whether an animal is already saved
+    // Check if animal is already saved
     const isFavorite = (animal: Animal) => {
-        return favorites.some(
-            (favorite) => favorite.name === animal.name
-        );
+        return favorites.includes(animal.name);
     };
 
     // Add animal to favorites
     const addFavorite = (animal: Animal) => {
 
-        if (!isFavorite(animal)) {
-            const updatedFavorites = [...favorites, animal];
-            setFavorites(updatedFavorites);
-
-            localStorage.setItem(
-                "favoriteAnimals",
-                JSON.stringify(updatedFavorites)
-            );
+        if (!storageKey || isFavorite(animal)) {
+            return;
         }
+        const updatedFavorites = [...favorites, animal.name];
+        setFavorites(updatedFavorites);
+
+        localStorage.setItem(
+            storageKey,
+            JSON.stringify(updatedFavorites)
+        );
     };
 
     // Remove animal from favorites
     const removeFavorite = (animal: Animal) => {
+        if (!storageKey) {
+            return;
+        }
 
         const updatedFavorites = favorites.filter(
-            (favorite) => favorite.name !== animal.name
+            (name) => name !== animal.name
         );
-
         setFavorites(updatedFavorites);
+
         localStorage.setItem(
-            "favoriteAnimals",
+            storageKey,
             JSON.stringify(updatedFavorites)
         );
     };
@@ -88,6 +95,21 @@ const FavoriteProvider = ({ children }: { children: React.ReactNode }) => {
         }}>
             {children}
         </FavoriteContext>
+    );
+};
+
+// Connect favorites to the users account
+const FavoriteProvider = ({ children }: { children: React.ReactNode }) => {
+    const { session } = useContext(AuthContext);
+    const userId = session?.user.id;
+    const storageKey = userId
+        ? "favoriteAnimals-" + userId
+        : "";
+
+    return (
+        <FavoriteStorage key={storageKey} storageKey={storageKey}>
+            {children}
+        </FavoriteStorage>
     );
 };
 

@@ -46,3 +46,12 @@ export interface AnimalImage {
     license: string;
     licenseUrl: string;
 }
+
+export interface DatabaseAnimal {
+    id: string;
+    name: string;
+    species: string;
+    exhibit: string;
+    feeding_time: string;
+    description: string;
+}
