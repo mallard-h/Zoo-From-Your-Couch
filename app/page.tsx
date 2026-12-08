@@ -22,8 +22,7 @@ const Home = () => {
                     Zoo From Your Couch
                 </h1>
                 <p className="text-lg max-w-2xl mx-auto mb-8">
-                    Explore the animal kingdom, and discover interesting animal
-                    facts!
+                    Explore the animal kingdom, and learn animal facts to your hearts content!
                 </p>
                 <Link
                     href="/animals"
@@ -57,8 +56,7 @@ const Home = () => {
                             Animal Galleries
                         </h3>
                         <p className="text-stone-600">
-                            Discover photographs of animals from
-                            around the world
+                            Discover photographs of animals from all around the world
                         </p>
                     </div>
 
@@ -66,7 +64,7 @@ const Home = () => {
                     <div className="bg-white rounded-xl shadow-md p-8 text-center">
                         <Heart size={45} className="mx-auto text-green-700 mb-4" />
                         <h3 className="text-xl font-bold text-green-800 mb-3">
-                            Save Your Favorites
+                            Save your favorites
                         </h3>
                         <p className="text-stone-600">
                             Create your own collection of favorite animals to view again whenver you would like

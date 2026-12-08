@@ -13,7 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 export interface GalleryImage {
   url: string;
   alt: string;
-  credit?: string; // e.g. "Photo: Jane Doe, CC BY-SA 4.0"
+  credit?: string;
 }
 
 interface AnimalGalleryProps {

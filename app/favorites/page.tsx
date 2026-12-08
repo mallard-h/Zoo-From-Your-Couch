@@ -15,29 +15,22 @@ import { Heart } from "lucide-react";
 const Favorites = () => {
     return (
         <main className="bg-stone-100 min-h-screen">
-
             {/* Page heading */}
             <section className="bg-green-800 text-white text-center px-6 py-12">
-
                 <Heart size={45} className="mx-auto mb-4" />
-
                 <h1 className="text-4xl font-bold mb-3">
                     Your Favorite Animals
                 </h1>
 
                 <p className="text-lg">
-                    Your personal collection of animals from around the world.
+                    Your personal collection of animals!
                 </p>
-
             </section>
 
             {/* Favorite animals */}
             <section className="max-w-7xl mx-auto px-6 py-8">
-
                 <FavoriteList />
-
             </section>
-
         </main>
     );
 };

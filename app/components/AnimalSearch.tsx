@@ -1,4 +1,4 @@
-
+"use client";
 /*
 Sebastian Brown & Noah Stelmack, December 7, 2026
 
@@ -24,7 +24,6 @@ const AnimalSearch = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [searched, setSearched] = useState(false);
-
     const suggestedAnimals = [
         "Lion",
         "Tiger",
@@ -52,34 +51,32 @@ const AnimalSearch = () => {
         setSearched(true);
 
         try {
-            const data = await getAnimal(animalName.trim());
-            setAnimals(data);
+          const data = await getAnimal(animalName.trim());
+
+          // Filter animals by name when using a popular animal button (So bear doesn't display 'beared' haha)
+          const filteredAnimals = suggestedAnimals.includes(animalName)
+              ? data.filter((animal) =>
+                  animal.name.toLowerCase().split(" ").includes(animalName.toLowerCase())
+              )
+              : data;
+          setAnimals(filteredAnimals);
 
             // Retrieve images for the returned animals
-            const images = await Promise.all(
-                data.map(async (animal) => {
-
+              const images = await Promise.all(
+                  filteredAnimals.map(async (animal) => {
                     const scientificName = animal.taxonomy.scientific_name;
-
                     if (!scientificName) return [];
 
                     try {
                         return await getAnimalImage(scientificName);
                     } catch (error) {
-                        console.error(
-                            `Failed to retrieve image for ${animal.name}:`,
-                            error
-                        );
-
                         return [];
                     }
                 })
             );
-
             setAnimalImages(
                 images.flat().filter((image) => image.imageUrl !== "")
             );
-
         } catch {
             setError("Unable to retrieve animal information.");
         } finally {
@@ -136,9 +133,7 @@ const AnimalSearch = () => {
                             {animal}
                         </button>
                     ))}
-
                 </div>
-
             </div>
 
             {/* Loading message */}
@@ -188,10 +183,8 @@ const AnimalSearch = () => {
                         animals={animals}
                         animalImages={animalImages}
                     />
-
                 </div>
             )}
-
         </div>
     );
 };

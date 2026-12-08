@@ -10,7 +10,7 @@ This allows users to essentially filter out the animals, and more quickly view t
  */
 
 import AnimalSearch from "../components/AnimalSearch";
-
+import AnimalForm from "../components/AnimalForm";
 const Animals = () => {
     return (
         <main className="bg-stone-100 min-h-screen">
@@ -22,15 +22,15 @@ const Animals = () => {
                 </h1>
 
                 <p className="text-lg">
-                    Discover animals from around the world.
+                    Discover animals from all over the world
                 </p>
 
             </section>
 
             {/* Animal search */}
-            
             <section className="max-w-7xl mx-auto px-6 py-8">
                 <AnimalSearch />
+                <AnimalForm />
             </section>
 
         </main>
