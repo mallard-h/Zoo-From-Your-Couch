@@ -1,69 +1,174 @@
+
+/*
+Sebastian Brown & Noah Stelmack, December 7, 2026
+
+This component lets users search for animals
+This components purpose is to be displayed in animals/page.tsx 
+An asynchronous request retrieves animal info through our API depending on user input
+This component displays errors and loading messages (if they are needed)
+The aniamls the APi returns are displayed using the AnimaList component
+ */
+
+
+
 "use client";
+
+
+
 
 import { useState } from "react";
 import { getAnimal } from "../lib/getAnimal";
-import AnimalCard from "./AnimalCard";
 import { Animal } from "../data/types";
+import AnimalList from "./AnimalList";
+import { Search, PawPrint } from "lucide-react";
 
-export default function AnimalSearch() {
-  const [name, setName] = useState("");
-  const [animals, setAnimals] = useState<Animal[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+const AnimalSearch = () => {
 
-  const handleSearch = async () => {
-    if (!name.trim()) return;
+    const [name, setName] = useState("");
+    const [animals, setAnimals] = useState<Animal[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    const [searched, setSearched] = useState(false);
 
-    setLoading(true);
-    setError("");
-    setAnimals([]);
+    const suggestedAnimals = [
+        "Lion",
+        "Tiger",
+        "Elephant",
+        "Giraffe",
+        "Penguin",
+        "Wolf",
+        "Bear",
+        "Zebra"
+    ];
 
-    try {
-      const data = await getAnimal(name);
-      setAnimals(data);
-    } catch {
-        //Something blew up
-      setError("Unable to retrieve animal data." );
-    } finally {
-        
-      setLoading(false);
-    }
-  };
+    // Retrieve animal information from the API
+    const handleSearch = async (animalName: string) => {
 
-  return (
-    <div className="max-w-3xl mx-auto p-6">
+        if (!animalName.trim()) {
+            setError("Please enter an animal name.");
+            return;
+        }
 
-      <div className="flex gap-3 mb-6">
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Find an animal!"
-          className="form-field"
-        />
+        setName(animalName);
+        setLoading(true);
+        setError("");
+        setAnimals([]);
+        setSearched(true);
 
-        <button
-          onClick={handleSearch}
-          disabled={loading}
-          className="bg-[#2E7D32] text-white px-5 py-2 rounded-lg hover:bg-[#256528] cursor-pointer"
-        >
-          Search
-        </button>
-      </div>
+        try {
+            const data = await getAnimal(animalName.trim());
+            setAnimals(data);
+        } catch {
+            setError("Unable to retrieve animal information.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-      {loading && <p>Perusing the zoo for your animal...</p>}
+    return (
+        <div>
 
-      {error && <p className="form-error">Something exploded: {error}</p>}
+            {/* Search field */}
+            <div className="bg-white rounded-xl shadow p-6 mb-6">
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {animals.map((animal, index) => (
-          <AnimalCard
-            key={`${animal.name}-${index}`}
-            animal={animal}
-          />
-        ))}
-      </div>
+                <h2 className="text-xl font-bold text-green-800 mb-4">
+                    Find an Animal
+                </h2>
 
-    </div>
-  );
-}
+                <div className="flex flex-col sm:flex-row gap-3">
+
+                    <input
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Search for an animal..."
+                        aria-label="Animal name"
+                        className="flex-1 border border-stone-300 rounded-lg px-4 py-3"
+                    />
+
+                    <button
+                        onClick={() => handleSearch(name)}
+                        disabled={loading}
+                        className="flex items-center justify-center gap-2 bg-green-800 text-white px-6 py-3 rounded-lg hover:bg-green-700 disabled:opacity-50 cursor-pointer"
+                    >
+                        <Search size={22} />
+                        Search
+                    </button>
+
+                </div>
+
+                {/* Suggested animals */}
+                <h3 className="font-semibold text-green-800 mt-6 mb-3">
+                    Popular Animals
+                </h3>
+
+                <div className="flex flex-wrap gap-2">
+
+                    {suggestedAnimals.map((animal) => (
+                        <button
+                            key={animal}
+                            onClick={() => handleSearch(animal)}
+                            disabled={loading}
+                            className="bg-stone-100 text-green-800 px-4 py-2 rounded-lg hover:bg-green-100 disabled:opacity-50 cursor-pointer"
+                        >
+                            {animal}
+                        </button>
+                    ))}
+
+                </div>
+
+            </div>
+
+            {/* Loading message */}
+            {loading && (
+                <p className="text-center text-green-800 py-8">
+                    Searching for animals...
+                </p>
+            )}
+
+            {/* Error message */}
+            {error && (
+                <p className="text-center text-red-600 py-8">
+                    {error}
+                </p>
+            )}
+
+            {/* Starting message */}
+            {!searched && !error && (
+                <div className="text-center text-stone-500 py-12">
+
+                    <PawPrint size={50} className="mx-auto mb-4" />
+
+                    <p>
+                        Search for an animal or choose one of our
+                        popular animals to begin exploring!
+                    </p>
+
+                </div>
+            )}
+
+            {/* No results message */}
+            {searched && !loading && !error && animals.length === 0 && (
+                <p className="text-center text-stone-600 py-8">
+                    No animals found. Try searching for another animal.
+                </p>
+            )}
+
+            {/* Display animal results */}
+            {!loading && !error && animals.length > 0 && (
+                <div>
+
+                    <h2 className="text-2xl font-bold text-green-800 mb-5">
+                        Search Results ({animals.length})
+                    </h2>
+
+                    <AnimalList animals={animals} />
+
+                </div>
+            )}
+
+        </div>
+    );
+};
+
+export default AnimalSearch;
