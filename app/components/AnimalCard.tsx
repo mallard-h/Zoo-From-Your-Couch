@@ -1,4 +1,3 @@
-
 "use client";
 
 /*
@@ -11,18 +10,21 @@ Users can add and remove animals from their favorites
 The component displays animal facts and the animals locations in wild
 */
 
+
 import { useContext } from "react";
-import { Animal } from "../data/types";
+import { Animal, AnimalImage } from "../data/types";
 import { FavoriteContext } from "./FavoriteProvider";
 import { Heart, PawPrint } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface AnimalCardProps {
     animal: Animal;
+    image?: AnimalImage;
     detailed?: boolean;
 }
 
-const AnimalCard = ({ animal, detailed = false }: AnimalCardProps) => {
+const AnimalCard = ({ animal, image, detailed = false }: AnimalCardProps) => {
 
     const { addFavorite, removeFavorite, isFavorite } =
         useContext(FavoriteContext);
@@ -58,12 +60,67 @@ const AnimalCard = ({ animal, detailed = false }: AnimalCardProps) => {
 
     return (
         <article className="bg-white rounded-xl shadow-md overflow-hidden">
-            {/* Temporary animal image */}
-            <div className="bg-green-100 h-48 flex items-center justify-center">
 
-                <PawPrint size={65} className="text-green-700" />
+            {/* Animal image and credits */}
+            {image?.imageUrl ? (
+                <div>
+                    <div className="relative w-full h-56 overflow-hidden bg-green-100">
 
-            </div>
+                        <Image
+                            src={image.imageUrl}
+                            alt={animal.name}
+                            title={image.title}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            className="object-cover"
+                        />
+
+                    </div>
+
+                    <div className="bg-stone-100 px-4 py-2 text-xs text-stone-600">
+
+                        <p>Photo: {image.artist}</p>
+
+                        {image.credit && (
+                            <p>{image.credit}</p>
+                        )}
+
+                        <p>
+                            License:{" "}
+                            {image.licenseUrl ? (
+                                <a
+                                    href={image.licenseUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-green-800 underline"
+                                >
+                                    {image.license}
+                                </a>
+                            ) : (
+                                <span>{image.license}</span>
+                            )}
+                        </p>
+
+                        {(image.descriptionUrl || image.originalUrl) && (
+                            <a
+                                href={image.descriptionUrl || image.originalUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-green-800 underline"
+                            >
+                                Image source
+                            </a>
+                        )}
+
+                    </div>
+                </div>
+            ) : (
+                <div className="bg-green-100 h-48 flex items-center justify-center">
+
+                    <PawPrint size={65} className="text-green-700" />
+
+                </div>
+            )}
 
             {/* Animal name and favorite button */}
             <div className="bg-green-800 text-white p-5 flex justify-between items-start gap-3">
@@ -72,6 +129,7 @@ const AnimalCard = ({ animal, detailed = false }: AnimalCardProps) => {
                     <h2 className="text-2xl font-bold">
                         {animal.name}
                     </h2>
+
                     <p className="italic text-green-100">
                         {animal.taxonomy.scientific_name}
                     </p>
@@ -93,26 +151,34 @@ const AnimalCard = ({ animal, detailed = false }: AnimalCardProps) => {
 
             {/* Display animal facts */}
             <div className="p-5">
+
                 <div className="grid grid-cols-2 gap-4">
+
                     {facts.map((fact) => (
                         <div key={fact.label}>
+
                             <p className="font-semibold text-green-800">
                                 {fact.label}
                             </p>
+
                             <p className="text-sm text-stone-600">
                                 {fact.value || "Not available"}
                             </p>
+
                         </div>
                     ))}
+
                 </div>
 
                 {/* Animal locations */}
                 <div className="border-t border-stone-200 mt-5 pt-4">
+
                     <h3 className="font-semibold text-green-800 mb-3">
                         Found In
                     </h3>
 
                     <div className="flex flex-wrap gap-2">
+
                         {animal.locations.map((location) => (
                             <span
                                 key={location}
@@ -121,6 +187,7 @@ const AnimalCard = ({ animal, detailed = false }: AnimalCardProps) => {
                                 {location}
                             </span>
                         ))}
+
                     </div>
 
                 </div>
@@ -134,7 +201,9 @@ const AnimalCard = ({ animal, detailed = false }: AnimalCardProps) => {
                         View Animal
                     </Link>
                 )}
+
             </div>
+
         </article>
     );
 };
