@@ -10,15 +10,9 @@ The aniamls the APi returns are displayed using the AnimaList component
  */
 
 
-
-"use client";
-
-
-
-
 import { useState } from "react";
-import { getAnimal } from "../lib/getAnimal";
-import { Animal } from "../data/types";
+import { getAnimal, getAnimalImage } from "../lib/getAnimal";
+import { Animal, AnimalImage } from "../data/types";
 import AnimalList from "./AnimalList";
 import { Search, PawPrint } from "lucide-react";
 
@@ -26,6 +20,7 @@ const AnimalSearch = () => {
 
     const [name, setName] = useState("");
     const [animals, setAnimals] = useState<Animal[]>([]);
+    const [animalImages, setAnimalImages] = useState<AnimalImage[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [searched, setSearched] = useState(false);
@@ -53,11 +48,38 @@ const AnimalSearch = () => {
         setLoading(true);
         setError("");
         setAnimals([]);
+        setAnimalImages([]);
         setSearched(true);
 
         try {
             const data = await getAnimal(animalName.trim());
             setAnimals(data);
+
+            // Retrieve images for the returned animals
+            const images = await Promise.all(
+                data.map(async (animal) => {
+
+                    const scientificName = animal.taxonomy.scientific_name;
+
+                    if (!scientificName) return [];
+
+                    try {
+                        return await getAnimalImage(scientificName);
+                    } catch (error) {
+                        console.error(
+                            `Failed to retrieve image for ${animal.name}:`,
+                            error
+                        );
+
+                        return [];
+                    }
+                })
+            );
+
+            setAnimalImages(
+                images.flat().filter((image) => image.imageUrl !== "")
+            );
+
         } catch {
             setError("Unable to retrieve animal information.");
         } finally {
@@ -103,6 +125,7 @@ const AnimalSearch = () => {
                 </h3>
 
                 <div className="flex flex-wrap gap-2">
+
                     {suggestedAnimals.map((animal) => (
                         <button
                             key={animal}
@@ -113,7 +136,9 @@ const AnimalSearch = () => {
                             {animal}
                         </button>
                     ))}
+
                 </div>
+
             </div>
 
             {/* Loading message */}
@@ -133,11 +158,14 @@ const AnimalSearch = () => {
             {/* Starting message */}
             {!searched && !error && (
                 <div className="text-center text-stone-500 py-12">
+
                     <PawPrint size={50} className="mx-auto mb-4" />
+
                     <p>
                         Search for an animal or choose one of our
                         popular animals to begin exploring!
                     </p>
+
                 </div>
             )}
 
@@ -151,12 +179,19 @@ const AnimalSearch = () => {
             {/* Display animal results */}
             {!loading && !error && animals.length > 0 && (
                 <div>
+
                     <h2 className="text-2xl font-bold text-green-800 mb-5">
                         Search Results ({animals.length})
                     </h2>
-                    <AnimalList animals={animals} />
+
+                    <AnimalList
+                        animals={animals}
+                        animalImages={animalImages}
+                    />
+
                 </div>
             )}
+
         </div>
     );
 };
