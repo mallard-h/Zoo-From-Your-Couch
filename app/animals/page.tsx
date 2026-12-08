@@ -17,7 +17,6 @@ const Animals = () => {
 
             {/* Page heading */}
             <section className="bg-green-800 text-white text-center px-6 py-12">
-
                 <h1 className="text-4xl font-bold mb-3">
                     Explore Animals
                 </h1>
@@ -29,10 +28,9 @@ const Animals = () => {
             </section>
 
             {/* Animal search */}
+            
             <section className="max-w-7xl mx-auto px-6 py-8">
-
                 <AnimalSearch />
-
             </section>
 
         </main>

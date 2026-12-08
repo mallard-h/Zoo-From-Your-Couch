@@ -1,98 +1,142 @@
+
+"use client";
+
+/*
+Sebastian Brown, December 7, 2026
+
+This component displays information about an animal
+The component receives an animal through props
+Users can select a button to view additional animal information
+Users can add and remove animals from their favorites
+The component displays animal facts and the animals locations in wild
+*/
+
+import { useContext } from "react";
 import { Animal } from "../data/types";
+import { FavoriteContext } from "./FavoriteProvider";
+import { Heart, PawPrint } from "lucide-react";
+import Link from "next/link";
 
 interface AnimalCardProps {
-  animal: Animal;
+    animal: Animal;
+    detailed?: boolean;
 }
 
-const AnimalCard = ({ animal }: AnimalCardProps) => {
-  const { name, taxonomy, locations, characteristics } = animal;
+const AnimalCard = ({ animal, detailed = false }: AnimalCardProps) => {
 
-  return (
-    <article className="bg-white rounded-xl border border-[#D6CFC1] shadow-sm overflow-hidden">
+    const { addFavorite, removeFavorite, isFavorite } =
+        useContext(FavoriteContext);
 
-      {/* Card Header */}
-      <div className="bg-[#2E7D32] p-5">
-        <h2 className="text-2xl font-bold text-white">
-          {name}
-        </h2>
+    const saved = isFavorite(animal);
 
-        {taxonomy.scientific_name && (
-          <p className="text-sm italic text-[#E8F5E9] mt-1">
-            {taxonomy.scientific_name}
-          </p>
-        )}
-      </div>
+    // Add or remove animal from favorites
+    const handleFavorite = () => {
+        if (saved) {
+            removeFavorite(animal);
+        } else {
+            addFavorite(animal);
+        }
+    };
 
-      <div className="p-5 space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          {characteristics.habitat && (
-            <div>
-              <p className="text-sm font-semibold fg-primary">
-                Habitat
-              </p>
-              <p className="text-sm text-[#5D5148]">
-                {characteristics.habitat}
-              </p>
+    // Animal information
+    const facts = [
+        { label: "Habitat", value: animal.characteristics.habitat },
+        { label: "Diet", value: animal.characteristics.diet },
+        { label: "Lifespan", value: animal.characteristics.lifespan },
+        { label: "Top Speed", value: animal.characteristics.top_speed }
+    ];
+
+    // Additional information for the details page
+    if (detailed) {
+        facts.push(
+            { label: "Kingdom", value: animal.taxonomy.kingdom },
+            { label: "Family", value: animal.taxonomy.family },
+            { label: "Weight", value: animal.characteristics.weight },
+            { label: "Height", value: animal.characteristics.height }
+        );
+    }
+
+    return (
+        <article className="bg-white rounded-xl shadow-md overflow-hidden">
+            {/* Temporary animal image */}
+            <div className="bg-green-100 h-48 flex items-center justify-center">
+
+                <PawPrint size={65} className="text-green-700" />
+
             </div>
-          )}
 
-          {characteristics.diet && (
-            <div>
-              <p className="text-sm font-semibold fg-primary">
-                Diet
-              </p>
-              <p className="text-sm text-[#5D5148]">
-                {characteristics.diet}
-              </p>
-            </div>
-          )}
+            {/* Animal name and favorite button */}
+            <div className="bg-green-800 text-white p-5 flex justify-between items-start gap-3">
 
-          {characteristics.lifespan && (
-            <div>
-              <p className="text-sm font-semibold fg-primary">
-                Lifespan
-              </p>
-              <p className="text-sm text-[#5D5148]">
-                {characteristics.lifespan}
-              </p>
-            </div>
-          )}
+                <div>
+                    <h2 className="text-2xl font-bold">
+                        {animal.name}
+                    </h2>
+                    <p className="italic text-green-100">
+                        {animal.taxonomy.scientific_name}
+                    </p>
+                </div>
 
-          {characteristics.top_speed && (
-            <div>
-              <p className="text-sm font-semibold fg-primary">
-                Top Speed
-              </p>
-              <p className="text-sm text-[#5D5148]">
-                {characteristics.top_speed}
-              </p>
-            </div>
-          )}
-
-        </div>
-
-        {locations?.length > 0 && (
-          <div className="border-t border-[#E8E1D6] pt-4">
-            <p className="text-sm font-semibold fg-primary mb-2">
-              Found In
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              {locations.map((location) => (
-                <span
-                  key={location}
-                  className="bg-[#F9F7F1] text-[#8D6E63] text-xs font-medium px-3 py-1 rounded-full"
+                <button
+                    onClick={handleFavorite}
+                    aria-label={saved ? "Remove from favorites" : "Add to favorites"}
+                    aria-pressed={saved}
+                    className="cursor-pointer"
                 >
-                  {location}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
+                    <Heart
+                        size={28}
+                        className={saved ? "fill-red-500 text-red-500" : "text-white"}
+                    />
+                </button>
 
-      </div>
-    </article>
-  );
+            </div>
+
+            {/* Display animal facts */}
+            <div className="p-5">
+                <div className="grid grid-cols-2 gap-4">
+                    {facts.map((fact) => (
+                        <div key={fact.label}>
+                            <p className="font-semibold text-green-800">
+                                {fact.label}
+                            </p>
+                            <p className="text-sm text-stone-600">
+                                {fact.value || "Not available"}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Animal locations */}
+                <div className="border-t border-stone-200 mt-5 pt-4">
+                    <h3 className="font-semibold text-green-800 mb-3">
+                        Found In
+                    </h3>
+
+                    <div className="flex flex-wrap gap-2">
+                        {animal.locations.map((location) => (
+                            <span
+                                key={location}
+                                className="bg-stone-100 text-green-800 text-sm px-3 py-1 rounded-full"
+                            >
+                                {location}
+                            </span>
+                        ))}
+                    </div>
+
+                </div>
+
+                {/* Navigate to animal details */}
+                {!detailed && (
+                    <Link
+                        href={"/animals/" + encodeURIComponent(animal.name)}
+                        className="block text-center bg-green-800 text-white px-4 py-3 rounded-lg mt-5 hover:bg-green-700"
+                    >
+                        View Animal
+                    </Link>
+                )}
+            </div>
+        </article>
+    );
 };
 
 export default AnimalCard;
