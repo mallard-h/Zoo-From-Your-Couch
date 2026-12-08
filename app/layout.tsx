@@ -1,6 +1,7 @@
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import AuthProvider from "./components/AuthProvider";
+import Footer from "./components/Footer";
 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header><Navbar /></header>
           {children}
         </AuthProvider>
+        <Footer />
       </body>
       
     </html>
